@@ -1,154 +1,65 @@
 # HarmoniQ
 
-## Prérequis
+**Energy planning simulator for Québec.** Build your own generation mix on an interactive map of the province, run a simulation for 2035 or 2050, and compare costs, CO₂ emissions and hour-by-hour supply against demand.
 
-Pour utiliser ce projet, vous avez besoin de :
-* **Python entre 3.8 et 3.11** installé sur votre machine. https://www.python.org/downloads/ - python --version (pour verifier)
-* **Git** installé sur votre machine. https://git-scm.com/install/ - git --version (pour verifier)
+<p align="center">
+  <img src="./docs/images/page_simulation.png" width="800" alt="HarmoniQ simulation page: interactive map of Québec with energy infrastructure"/>
+</p>
 
----
+Built as a team project at Polytechnique Montréal. Fork of [HarmoniQPolyMtl/HarmoniQ](https://github.com/HarmoniQPolyMtl/HarmoniQ).
 
-## Guide de prise en main
+## Features
 
-Suivez ensuite ces étapes dans l'ordre :
+- **Interactive map** of Québec showing energy infrastructure: hydro dams, wind farms, solar plants, thermal and nuclear
+- **Scenario building**: pick a horizon (2035 or 2050), then choose and customize a group of infrastructures
+- **Map layers**: protected areas, transmission grid, wind map
+- **Simulation engine** with one module per source: wind, hydro, solar, storage, thermal and transmission
+- **Results dashboard**: OPEX vs CAPEX, CO₂ emissions per source, hourly production vs demand, most productive and most cost-effective sites, CSV export
+- **Guided tutorial** built into the simulation page
 
-### 0 Obtention du code source
+<p align="center">
+  <img src="./docs/images/page_resultats.png" width="800" alt="HarmoniQ results dashboard with cost, emissions and production charts"/>
+</p>
 
-Pour obtenir le code source, vous devez cloner le dépôt Git :
-1. Ouvrez un terminal ou PowerShell dans le dossier où vous souhaitez installer le projet.
-2. Clonez le dépôt Git en exécutant la commande suivante :
-```powershell
-git clone https://github.com/VortexOsxo/HarmoniQ.git
-```
+## Tech stack
 
-3. Déplacez-vous dans le dossier fraîchement cloné :
+| Layer | Technologies |
+|---|---|
+| Simulation & API | Python 3.8–3.11, packaged with `pyproject.toml` |
+| Data | PostgreSQL (default) or SQLite |
+| Web client | Interactive map and dashboard in `client/` |
+| Quality | `pytest` / `unittest`, GitHub Actions, Docker Compose |
 
-```powershell
-cd HarmoniQ
-```
+## Quick start
 
-4. Déplacez-vous dans le dossier contenant le code source :
-```powershell
-cd harmoniQ
-```
-### 0.1 Configuration de l'environnement (optionnel mais recommandé)
-
-L'utilisation d'un environnement virtuel (`venv`) est optionnelle, mais fortement recommandée afin d'isoler les dépendances du projet et d'éviter les conflits avec d'autres projets Python installés sur votre machine (en plus de ne pas polluer votre installation globale).
-
-Voici les deux commandes à exécuter en fonction de votre système d’exploitation :
-
-#### Windows
-```powershell
-# Créer l'environnement virtuel
-python -m venv venv
-
-# OU
-py -3.11 -m venv venv # Pour avoir un environnement virutel avec python 3.11, cela permet d'éviter certains problèmes de compatibilité
-
-# L'activer
-.\venv\Scripts\activate
-```
-
-#### Linux / macOS
-```powershell
-# Créer l'environnement virtuel
-python3 -m venv venv
-
-# L'activer
-source venv/bin/activate
-```
-
-### 1. Installation des dépendances
-
-Installez le package HarmoniQ en mode éditable avec les outils de développement :
-
-```powershell
-pip install -e .[dev]
-```
-
-### 2. Initialisation de la base de données
-
-HarmoniQ supporte à la fois **SQLite** et **PostgreSQL**, mais **PostgreSQL est utilisé par défaut** pour toutes les opérations en base de données. Vous pouvez la télécharger et l'initialiser automatiquement :
-
-```powershell
-# 1. Télécharger la base de données depuis Google Drive
-load-db             # Par défaut : télécharge la base PostgreSQL
-load-db --postgre   # Télécharge la base PostgreSQL
-load-db --sqlite    # Télécharge la base SQLite
-```
-
-> **Note :** Si le téléchargement automatique échoue, vous pouvez télécharger manuellement la base de données [ici](https://drive.google.com/file/d/1AChv-YwvDrE-nlYdT_aRSumKc571Cqxk/view?usp=sharing) et placer le fichier dans `HarmoniQ/harmoniq/db/`.
-
-```powershell
-# 2. Initialiser le schéma et remplir les données de référence (CSVs)
-init-db -p                # Par défaut : met à jour la base PostgreSQL
-init-db -p --postgre      # Met à jour la base PostgreSQL
-init-db -p --sqlite       # Met à jour la base SQLite (db.sqlite)
-
-# (Optionnel) Pour réinitialiser la base de données :
-init-db --reset           # Par défaut : réinitialise la table du réseau PostgreSQL
-init-db --reset --postgre # Réinitialise la table du réseau PostgreSQL
-init-db --reset --sqlite  # Réinitialise la base SQLite (db.sqlite)
-```
-
-
-
-### 3. Lancer l'application
-
-Démarrez le serveur web en mode debug :
-```powershell
-launch-app --debug #Démarre le serveur et le client avec postgresql
-launch-app --debug --sqlite #Démarre le serveur et le client avec sqlite
-launch-app --debug --postgre #Démarre le serveur et le client avec postgresql
-```
-
-Une fois lancé, ouvrez votre navigateur et accédez à :
-**[http://localhost:5000](http://localhost:5000)**
-
-### 4. Relancer l'application ultérieurement
-
-Une fois l'installation initiale (étapes 0 à 2) terminée, vous n'avez plus besoin de les répéter. Pour relancer l'application lors de vos prochaines sessions :
-
-1. Ouvrez votre terminal dans le dossier du projet.
-2. Activez l'environnement virtuel :
-   - **Windows** : `.\venv\Scripts\activate`
-   - **Linux/macOS** : `source venv/bin/activate`
-3. Lancez l'application : `launch-app --debug`
-4. visitez le site web avec: `http://127.0.0.1:5000/`
-
----
-
-## Structure du projet
-
-- **`harmoniq/`** : Code source de la bibliothèque principale.
-  - **`modules/`** : Contient les différents modules (eolienne, hydro, solaire, stockage, thermique, transmission).
-  - **`utils/`** : Fonctions et classes utilitaires partagées.
-  - **`db/`** : Base de données du projet.
-  - **`scripts/`** : Scripts d'initialisation et de chargement de la base de données.
-- **`tests/`** : Tests unitaires et d'intégration.
-- **`pyproject.toml`** : Fichier de configuration du projet et des dépendances.
-
----
-
-## Contribution
-
-Pour ajouter des fonctionnalités au projet, vous devez ajouter des fonctions dans les modules dont vous êtes responsable :
-- `harmoniq/modules/eolienne`
-- `harmoniq/modules/hydro`
-- `harmoniq/modules/solaire`
-- `harmoniq/modules/stockage`
-- `harmoniq/modules/thermique`
-- `harmoniq/modules/transmission`
-
-### Règles de contribution
-- Vous pouvez ajouter de nouveaux fichiers dans ces dossiers, assurez-vous de les importer dans le `__init__.py` correspondant.
-- Le code partagé doit être placé dans `harmoniq/utils`. Pour l'utiliser :
-  ```python
-  from harmoniq.utils import NOM_DE_LA_FONCTION
-  ```
-
-### Tests
-Les tests sont situés dans le dossier `tests/` et utilisent `unittest`. Pour lancer l'ensemble des tests, utilisez :
 ```bash
-pytest
+git clone https://github.com/JohnNakoul/HarmoniQ.git
+cd HarmoniQ/harmoniQ
+python -m venv venv && source venv/bin/activate   # Windows: .\venv\Scripts\activate
+
+pip install -e .[dev]     # install the package and dev tools
+load-db                   # download the database (PostgreSQL by default, --sqlite for SQLite)
+init-db -p                # create the schema and load reference data
+launch-app --debug        # start server + client, then open http://localhost:5000
 ```
+
+## Project layout
+
+```
+harmoniq/modules/   one module per energy source (eolienne, hydro, solaire, stockage, thermique, transmission)
+harmoniq/utils/     shared helpers
+harmoniq/db/        database and loading scripts
+client/             web interface (map + dashboard)
+tests/              unit and integration tests
+docs/images/        screenshots
+```
+
+## Documentation (French)
+
+- [Installation guide](GUIDE_INSTALLATION.md)
+- [User guide](GUIDE_UTILISATEUR.md)
+- [Developer guide](GUIDE_DEVELOPPEUR.md)
+- [Scripts](SCRIPTS.md) · [Contributing](CONTRIBUTING.md)
+
+---
+Python · PostgreSQL · energy modelling · simulation · data visualization
